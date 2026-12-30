@@ -1,0 +1,28 @@
+"""Bookings of lab equipment by the hour."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Booking:
+    """One piece of equipment reserved for one person from start hour to end hour."""
+
+    equipment: str
+    start: int
+    end: int
+    booked_by: str
+
+
+def make_booking(equipment: str, start: int, end: int, booked_by: str) -> Booking:
+    """Check the input and return a Booking, or raise ValueError."""
+    if not equipment.strip():
+        raise ValueError("equipment must not be empty")
+    if not booked_by.strip():
+        raise ValueError("booked_by must not be empty")
+    if end <= start:
+        raise ValueError(f"end must be after start, got {start} to {end}")
+    if start < 8 or end > 18:
+        raise ValueError(f"hours must be between 8 and 18, got {start} to {end}")
+    if end - start > 4:
+        raise ValueError(f"a booking is at most 4 hours, got {end - start}")
+    return Booking(equipment.strip(), start, end, booked_by.strip())
