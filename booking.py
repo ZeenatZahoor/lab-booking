@@ -2,6 +2,10 @@
 
 from dataclasses import dataclass
 
+OPEN_HOUR = 8
+CLOSE_HOUR = 18
+MAX_HOURS = 4
+
 
 @dataclass(frozen=True)
 class Booking:
@@ -21,10 +25,12 @@ def make_booking(equipment: str, start: int, end: int, booked_by: str) -> Bookin
         raise ValueError("booked_by must not be empty")
     if end <= start:
         raise ValueError(f"end must be after start, got {start} to {end}")
-    if start < 8 or end > 18:
-        raise ValueError(f"hours must be between 8 and 18, got {start} to {end}")
-    if end - start > 4:
-        raise ValueError(f"a booking is at most 4 hours, got {end - start}")
+    if start < OPEN_HOUR or end > CLOSE_HOUR:
+        raise ValueError(
+            f"hours must be between {OPEN_HOUR} and {CLOSE_HOUR}, got {start} to {end}"
+        )
+    if end - start > MAX_HOURS:
+        raise ValueError(f"a booking is at most {MAX_HOURS} hours, got {end - start}")
     return Booking(equipment.strip(), start, end, booked_by.strip())
 
 
@@ -53,4 +59,4 @@ def free_hours(bookings: list[Booking], equipment: str) -> list[int]:
         if booking.equipment.casefold() == equipment.strip().casefold()
         for hour in range(booking.start, booking.end)
     }
-    return [hour for hour in range(8, 18) if hour not in taken]
+    return [hour for hour in range(OPEN_HOUR, CLOSE_HOUR) if hour not in taken]
