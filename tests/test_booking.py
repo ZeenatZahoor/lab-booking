@@ -1,6 +1,6 @@
 import pytest
 
-from booking import Booking, add_booking, make_booking, overlaps
+from booking import Booking, add_booking, free_hours, make_booking, overlaps
 
 
 def test_make_booking_keeps_the_fields() -> None:
@@ -88,3 +88,16 @@ def test_add_booking_rejects_an_overlap() -> None:
     second = make_booking("Microscope", 10, 12, "Bilal")
     with pytest.raises(ValueError, match="already booked"):
         add_booking([first], second)
+
+
+def test_free_hours_of_unused_equipment_is_the_whole_day() -> None:
+    assert free_hours([], "Microscope") == [8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+
+
+def test_free_hours_leaves_out_booked_hours() -> None:
+    bookings = [
+        make_booking("Microscope", 8, 12, "Ayesha"),
+        make_booking("Microscope", 14, 18, "Bilal"),
+        make_booking("Oscilloscope", 12, 14, "Sana"),
+    ]
+    assert free_hours(bookings, "microscope") == [12, 13]

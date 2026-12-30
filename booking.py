@@ -43,3 +43,14 @@ def add_booking(bookings: list[Booking], new: Booking) -> list[Booking]:
                 f"{new.equipment} is already booked from {existing.start} to {existing.end}"
             )
     return [*bookings, new]
+
+
+def free_hours(bookings: list[Booking], equipment: str) -> list[int]:
+    """Return the opening hours in which the equipment is not booked."""
+    taken = {
+        hour
+        for booking in bookings
+        if booking.equipment.casefold() == equipment.strip().casefold()
+        for hour in range(booking.start, booking.end)
+    }
+    return [hour for hour in range(8, 18) if hour not in taken]
