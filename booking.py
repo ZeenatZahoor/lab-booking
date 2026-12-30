@@ -1,6 +1,9 @@
 """Bookings of lab equipment by the hour."""
 
-from dataclasses import dataclass
+import json
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 OPEN_HOUR = 8
 CLOSE_HOUR = 18
@@ -60,3 +63,18 @@ def free_hours(bookings: list[Booking], equipment: str) -> list[int]:
         for hour in range(booking.start, booking.end)
     }
     return [hour for hour in range(OPEN_HOUR, CLOSE_HOUR) if hour not in taken]
+
+
+def write_file(path: str, text: str) -> None:
+    """Write the text to a file on disk."""
+    Path(path).write_text(text, encoding="utf8", newline="\n")
+
+
+def save_bookings(
+    bookings: list[Booking],
+    path: str,
+    write: Callable[[str, str], None] = write_file,
+) -> None:
+    """Turn the bookings into JSON and hand the text to write."""
+    rows = [asdict(booking) for booking in bookings]
+    write(path, json.dumps(rows, indent=2) + "\n")
