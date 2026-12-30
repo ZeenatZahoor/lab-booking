@@ -26,3 +26,20 @@ def make_booking(equipment: str, start: int, end: int, booked_by: str) -> Bookin
     if end - start > 4:
         raise ValueError(f"a booking is at most 4 hours, got {end - start}")
     return Booking(equipment.strip(), start, end, booked_by.strip())
+
+
+def overlaps(first: Booking, second: Booking) -> bool:
+    """True if both bookings are for the same equipment and share at least one hour."""
+    if first.equipment.casefold() != second.equipment.casefold():
+        return False
+    return first.start < second.end and second.start < first.end
+
+
+def add_booking(bookings: list[Booking], new: Booking) -> list[Booking]:
+    """Return a new list with the booking added, or raise ValueError if it overlaps."""
+    for existing in bookings:
+        if overlaps(existing, new):
+            raise ValueError(
+                f"{new.equipment} is already booked from {existing.start} to {existing.end}"
+            )
+    return [*bookings, new]
